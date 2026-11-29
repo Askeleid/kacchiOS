@@ -22,3 +22,13 @@ char* strcpy(char* dest, const char* src) {
     while ((*dest++ = *src++));
     return original_dest;
 }
+
+void *memset(void *dest, int value, size_t count) {
+    uint8_t *ptr = (uint8_t *)dest;
+
+    for (size_t i = 0; i < count; i++) {
+        ptr[i] = (uint8_t)value;
+    }
+
+    return dest;
+}
