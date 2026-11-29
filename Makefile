@@ -4,12 +4,15 @@ LD = ld
 AS = as
 OBJCOPY = objcopy
 
-CFLAGS = -m32 -ffreestanding -O2 -Wall -Wextra -nostdinc -fno-builtin -fno-stack-protector -fno-leading-underscore -I.
+CFLAGS = -m32 -ffreestanding -O2 -Wall -Wextra \
+         -nostdinc -fno-builtin -fno-stack-protector \
+         -fno-leading-underscore -I. \
+         -mno-sse -mno-sse2 -mno-mmx -msoft-float
 #The most important flags for bare-metal development are -m32, -ffreestanding, -nostdinc, and -fno-builtin.
 ASFLAGS = --32
 LDFLAGS = -m i386pe --image-base 0
 
-OBJS = boot.o kernel.o serial.o string.o memory.o
+OBJS = boot.o kernel.o serial.o string.o memory.o stack.o process.o
 
 all: kernel.elf
 
