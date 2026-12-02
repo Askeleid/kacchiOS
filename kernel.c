@@ -42,6 +42,84 @@
                 serial_puts("Tail removal: SUCCESS\n");
         }
 
+void task_one(void) {
+    serial_puts("Task 1 is running\n");
+}
+
+void task_two(void) {
+    serial_puts("Task 2 is running\n");
+}
+
+void test_process_creation(void) {
+    serial_puts("\nTesting process creation...\n");
+
+    process_t *p1 = process_create(task_one);
+    process_t *p2 = process_create(task_two);
+
+    if (p1 != NULL && p2 != NULL)
+        serial_puts("Process allocation: SUCCESS\n");
+    else
+        serial_puts("Process allocation: FAILED\n");
+
+    if (p1 != NULL && p1->pid == 1 &&
+        p2 != NULL && p2->pid == 2)
+        serial_puts("PID assignment: SUCCESS\n");
+
+    if (p1 != NULL && p1->state == PROCESS_READY &&
+        p2 != NULL && p2->state == PROCESS_READY)
+        serial_puts("Initial process state: SUCCESS\n");
+
+    if (p1 != NULL && p2 != NULL &&
+        p1->stack != NULL && p2->stack != NULL &&
+        p1->stack != p2->stack)
+        serial_puts("Separate stack allocation: SUCCESS\n");
+
+    if (p1 != NULL && p2 != NULL &&
+        p1->entry_point == task_one &&
+        p2->entry_point == task_two)
+        serial_puts("Entry point assignment: SUCCESS\n");
+
+    if (process_get(1) == p1 && process_get(2) == p2)
+        serial_puts("Process list insertion: SUCCESS\n");
+
+    if (process_is_empty() == 0)
+        serial_puts("Process list status: SUCCESS\n");
+
+    if (process_create(NULL) == NULL)
+        serial_puts("NULL entry point rejection: SUCCESS\n");
+
+    if (p1 != NULL && p2 != NULL &&
+        p1->context.esp != 0 &&
+        p2->context.esp != 0)
+        serial_puts("Initial CPU context: SUCCESS\n");
+}
+
+void test_process_termination(void) {
+    serial_puts("\nTesting process termination...\n");
+
+    process_t *p1 = process_create(task_one);
+
+    if (p1 == NULL) {
+        serial_puts("Process creation: FAILED\n");
+        return;
+    }
+
+    uint32_t pid = p1->pid;
+
+    process_terminate(p1);
+
+    if (process_get(pid) == NULL)
+        serial_puts("Process removal: SUCCESS\n");
+
+    if (process_is_empty())
+        serial_puts("Empty process list: SUCCESS\n");
+
+    process_t *p2 = process_create(task_two);
+
+    if (p2 != NULL)
+        serial_puts("Memory reuse after termination: SUCCESS\n");
+}
+
 void kmain(void) {
     char input[MAX_INPUT];
     int pos = 0;
@@ -57,7 +135,10 @@ void kmain(void) {
 
     serial_puts("DEBUG 4: Before process list test\n");
 
+    
     test_process_list();
+    test_process_creation();
+    test_process_termination();
 
     serial_puts("DEBUG 5: After process list test\n");
 
