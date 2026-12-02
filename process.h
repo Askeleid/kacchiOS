@@ -12,10 +12,6 @@ typedef enum {
 
 /* CPU context */
 typedef struct {
-    uint32_t edi;
-    uint32_t esi;
-    uint32_t ebx;
-    uint32_t ebp;
     uint32_t esp;
 } cpu_context_t;
 
@@ -25,8 +21,8 @@ typedef struct process {
     process_state_t state;
 
     void *stack;
+    void (*entry_point)(void);
     cpu_context_t context;
-
     struct process *prev;
     struct process *next;
 } process_t;
@@ -62,5 +58,25 @@ process_t *process_get(uint32_t pid);
  * @return 1 if empty, 0 otherwise.
  */
 int process_is_empty(void);
+
+
+/**
+ * Create a new process.
+ * @param entry_point Function where the process begins execution.
+ * @return Pointer to the newly created PCB, or NULL on failure.
+ */
+process_t *process_create(void (*entry_point)(void));
+
+/**
+ * Terminate a process and release its allocated resources.
+ * @param process Pointer to the process PCB.
+ */
+void process_terminate(process_t *process);
+
+void context_switch(cpu_context_t *old_context,
+                    cpu_context_t *new_context);
+
+void process_bootstrap(void (*entry_point)(void));
+
 
 #endif

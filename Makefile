@@ -12,7 +12,7 @@ CFLAGS = -m32 -ffreestanding -O2 -Wall -Wextra \
 ASFLAGS = --32
 LDFLAGS = -m i386pe --image-base 0
 
-OBJS = boot.o kernel.o serial.o string.o memory.o stack.o process.o
+OBJS = boot.o kernel.o serial.o string.o memory.o stack.o process.o context.o
 
 all: kernel.elf
 
@@ -25,6 +25,9 @@ kernel.elf: $(OBJS)
 
 %.o: %.S
 	$(AS) $(ASFLAGS) $< -o $@
+
+context.o: context.S
+	$(CC) -m32 -c context.S -o context.o
 
 run: kernel.elf
 	qemu-system-i386 -kernel kernel.elf -m 64M -serial stdio -display none
