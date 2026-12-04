@@ -116,15 +116,11 @@ static void process_context_init(process_t *process) {
     uint32_t *stack_top;
     uint32_t *stack;
 
-    raw_top = (uint32_t *)((uint8_t *)process->stack
-                           + DEFAULT_STACK_SIZE);
+    raw_top = (uint32_t *)((uint8_t *)process->stack + DEFAULT_STACK_SIZE);
 
-    /* Align stack top to 16 bytes, with the required entry alignment. */
-    stack_top = (uint32_t *)((uint32_t)raw_top & ~0xF);
-    stack_top += 1;
-
-    if ((uint32_t)stack_top > (uint32_t)raw_top)
-        stack_top -= 4;
+    /* Align the initial stack so process_bootstrap enters with ESP % 16 == 12. */
+    uint32_t aligned_top = ((uint32_t)raw_top - 4u) & ~0xFu;
+    stack_top = (uint32_t *)(aligned_top + 4u);
 
     stack = stack_top;
 

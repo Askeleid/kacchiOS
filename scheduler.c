@@ -79,29 +79,53 @@ uint32_t scheduler_count(void) {
 }
 
 int scheduler_add(process_t *p, uint8_t priority) {
-    if (p == NULL || p->state == PROCESS_TERMINATED) return -1;
-    if (find_entry(p) != NULL) return -1;               /* already registered */
-    if (priority > PRIORITY_MAX) priority = PRIORITY_MAX;
+    if (p == NULL || p->state == PROCESS_TERMINATED)
+        return -1;
+
+    uint32_t flags = irq_save();
+
+    if (find_entry(p) != NULL) {
+        irq_restore(flags);
+        return -1;
+    }
+
+    if (priority > PRIORITY_MAX)
+        priority = PRIORITY_MAX;
 
     for (int i = 0; i < SCHED_MAX_PROCESSES; i++) {
         if (!table[i].used) {
-            table[i].used = 1;
             table[i].proc = p;
-            table[i].base_prio = table[i].eff_prio = priority;
+            table[i].base_prio = priority;
+            table[i].eff_prio = priority;
             table[i].wait_ticks = 0;
             p->state = PROCESS_READY;
+
+            /* Publish the entry only after initialization. */
+            table[i].used = 1;
+
+            irq_restore(flags);
             return 0;
         }
     }
-    return -1;                                          /* table full */
+
+    irq_restore(flags);
+    return -1;
 }
 
 void scheduler_remove(process_t *p) {
+    uint32_t flags = irq_save();
+
     entry_t *e = find_entry(p);
-    if (e == NULL) return;
-    if (current == e) current = NULL;
-    e->used = 0;
-    e->proc = NULL;
+
+    if (e != NULL) {
+        if (current == e)
+            current = NULL;
+
+        e->used = 0;
+        e->proc = NULL;
+    }
+
+    irq_restore(flags);
 }
 
 /* Pick the next process: highest priority, round robin among equals. */
