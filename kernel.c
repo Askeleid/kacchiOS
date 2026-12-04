@@ -5,6 +5,7 @@
 #include "memory.h"
 #include "stack.h"
 #include "process.h"
+#include "scheduler.h"
 
 #define MAX_INPUT 128
 
@@ -131,6 +132,7 @@ void kmain(void) {
     serial_puts("DEBUG 2: Memory initialized\n");
 
     process_init();
+    scheduler_init();
     serial_puts("DEBUG 3: Process manager initialized\n");
 
     serial_puts("DEBUG 4: Before process list test\n");

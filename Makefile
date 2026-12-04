@@ -12,7 +12,7 @@ CFLAGS = -m32 -ffreestanding -O2 -Wall -Wextra \
 ASFLAGS = --32
 LDFLAGS = -m i386pe --image-base 0
 
-OBJS = boot.o kernel.o serial.o string.o memory.o stack.o process.o context.o
+OBJS = boot.o kernel.o serial.o string.o memory.o stack.o process.o scheduler.o context.o
 
 all: kernel.elf
 

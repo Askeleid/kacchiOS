@@ -78,5 +78,14 @@ void context_switch(cpu_context_t *old_context,
 
 void process_bootstrap(void (*entry_point)(void));
 
+/**
+ * Release the PCB and stack of a process that terminated itself while
+ * running. Such a process cannot free its own stack, so process_terminate()
+ * defers the release; the next context that starts running (a new process,
+ * a resumed yield(), or the next process_create()/process_terminate())
+ * calls this. Safe to call at any time; does nothing if nothing is pending.
+ */
+void process_reap(void);
+
 
 #endif
