@@ -17,15 +17,15 @@ The main goals are:
 
 - Language: C and Assembly
 - Compiler: GCC
-- Build tools: MSYS2
-- Emulator: QEMU
+- Build tools: GNU make (`mingw32-make` in the reported Windows setup)
+- Emulator: QEMU, installed at `D:\QEMU`
 - Architecture: 32-bit x86
-- Build environment: MSYS2 UCRT64
-- Testing environment: QEMU
+- Compiler used for the latest reported build: MinGW.org GCC 6.3.0
 
 ## 3. Completed Work
 
 ### Bootloader and Kernel Setup
+
 - Created the Multiboot header.
 - Added the kernel entry point in `boot.S`.
 - Set up a 16 KB kernel stack.
@@ -35,11 +35,13 @@ The main goals are:
 - Created a simple command prompt.
 
 ### Serial Driver
+
 - Created `serial.c` and `serial.h`.
 - Initialized the COM1 serial port.
 - Added functions for printing text and reading input.
 
 ### Memory Manager
+
 - Created `memory.c` and `memory.h`.
 - Added a fixed 64 KB memory pool.
 - Implemented `kmalloc()` for memory allocation.
@@ -47,16 +49,18 @@ The main goals are:
 - Added memory block splitting.
 - Added memory block merging (coalescing).
 - Added basic protection against invalid pointers and double freeing.
-- Tested allocation, deallocation, alignment, and merging in QEMU.
+- Previously tested allocation, deallocation, alignment, and merging in QEMU.
 
 ### Stack Manager
+
 - Created `stack.c` and `stack.h`.
 - Implemented `stack_alloc()` and `stack_free()`.
 - Both functions use the memory manager.
-- Tested stack allocation and deallocation in QEMU.
-- Process creation now uses separately allocated stacks.
+- Previously tested stack allocation and deallocation in QEMU.
+- Process creation uses separately allocated stacks.
 
 ### Process Manager
+
 - Created `process.c` and `process.h`.
 - Defined the Process Control Block (PCB).
 - Added process states:
@@ -87,6 +91,7 @@ The main goals are:
 - Tested process allocation, PID assignment, initial state, separate stack allocation, entry-point assignment, process-list insertion, initial CPU context construction, and termination cleanup.
 
 ### CPU Context and Context Switching
+
 - Defined `cpu_context_t` to store the saved stack pointer.
 - Created `context.S`.
 - Implemented `context_switch()` in Assembly:
@@ -98,9 +103,10 @@ The main goals are:
 - Adjusted the initial stack alignment for the expected 32-bit GCC calling convention.
 - Added `context.o` to the kernel build.
 
-**Current limitation:** The initial CPU context is constructed and tested, but real execution and repeated switching between process stacks have not yet been fully verified in QEMU.
+**Current limitation:** QEMU output showed both task messages, so process code ran. Repeated context switches and returning to the boot context have not been checked separately.
 
 ### Scheduler
+
 - Added the scheduler implementation through PR #4.
 - Implemented priority-based Round Robin scheduling.
 - Added configurable time quantum.
@@ -111,7 +117,7 @@ The main goals are:
 - Added `scheduler_tick()` as the timer-driven scheduling entry point.
 - Reviewed and updated scheduler registration/removal synchronization so entries are initialized before being published.
 
-**Current limitation:** The scheduler still needs to be tested with the real Assembly context switch and timer interrupt subsystem. The scheduler PR's merge and integration status should be confirmed separately.
+**Current limitation:** Timer IRQs and task messages were observed in QEMU. A controlled check of repeated preemption, scheduling behavior, and priority aging is still needed.
 
 ## 4. Issues Faced and Solutions
 
@@ -134,25 +140,36 @@ The main goals are:
 - Structure initialization with `{0}` now works.
 
 ### Memory Manager Issues
+
 - Fixed the return type of `memory_init()`.
 - Added memory block splitting and merging.
 - Added basic checks for invalid pointers and double freeing.
-- Current memory-manager tests pass.
+- Previously recorded memory-manager tests pass.
 
 ### Build Configuration
+
 - Updated the Makefile to use the correct compiler flags.
 - Verified that the actual GCC commands contain the new flags.
 - Added the Assembly context-switching object to the build.
 
 ### Process and Context-Switching Issues
+
 - Fixed process-list test flow after discovering that the process-list test was being called twice.
 - Investigated a kernel reset caused by compiler-generated SSE instructions and resolved it through compiler flags.
 - Added deferred cleanup for a terminating process so its active stack is not freed before switching away from it.
 - Reviewed the initial process stack layout and alignment.
 
+### IDT Descriptor Layout
+
+- On the first QEMU run, the log showed one timer IRQ followed by a general protection fault and double fault.
+- The IDTR descriptor did not have the required six-byte layout, so the CPU loaded an incorrect IDT base.
+- Changed the IDTR to use three 16-bit fields and added a compile-time size check.
+- Rebuilt and ran QEMU again. The latest interrupt log had no matches for `check_exception` or `triple fault`.
+
 ## 5. Current Project Status
 
 ### Implemented
+
 - Kernel boot and basic output
 - Serial driver
 - Memory allocation and deallocation
@@ -166,35 +183,42 @@ The main goals are:
 - Configurable scheduling quantum
 - Priority aging
 - Process-manager and scheduler integration
+- IDT setup and IRQ0 interrupt stub
+- PIC remapping and IRQ0 unmasking
+- PIT configured for 100 Hz
+- Timer tick counter and scheduler callback
 
-### Still requiring integration or verification
-- Running a newly created process on its allocated stack
-- Repeated real context switches in QEMU
-- Interrupt-state handling for newly started processes
-- IDT setup
-- PIC initialization and IRQ handling
-- PIT timer initialization
-- Timer ISR integration with `scheduler_tick()`
-- End-to-end preemptive multitasking
-- Final integration testing of process creation, scheduling, yielding, and termination
+### Still requiring verification
+
+- Repeated timer-driven preemption and context switches in a controlled run
+- Process termination and deferred cleanup during real execution
+- Priority aging under timer ticks
+- Multiboot header location in the latest rebuilt image
 
 ## 6. Next Steps
 
-1. Confirm the scheduler PR's merge status and ensure the latest local fixes are included.
-2. Coordinate with Member 3 on the interrupt subsystem and its readiness interface.
-3. Implement and test IDT, PIC, and PIT initialization.
-4. Connect the timer ISR to `scheduler_tick()` after PIC EOI.
-5. Handle interrupt enabling for newly started processes once the interrupt subsystem is ready.
-6. Test actual context switching between process stacks in QEMU.
-7. Test process termination and deferred cleanup during real execution.
-8. Verify timer-driven preemption and priority aging.
-9. Perform end-to-end integration testing.
+1. Check repeated timer-driven switches and preemption.
+2. Test process termination and deferred cleanup during execution.
+3. Test priority aging under timer ticks.
+4. Recheck the ELF32 file and confirm the Multiboot header is within the first 8 KiB.
+5. Record actual results here after each check.
 
 ## 7. Testing
 
-The kernel is tested using QEMU.
+The current Task 3 working copy was built and run in QEMU.
 
-### Tests that have passed
+### Latest reported checks
+
+- `mingw32-make -B` completed successfully with MinGW.org GCC 6.3.0.
+- QEMU booted the kernel, the process tests passed, task messages appeared, and the `kacchiOS>` prompt was reached.
+- QEMU interrupt logging recorded 3,592 deliveries of timer vector `0x20`.
+- Searching the log for `check_exception` or `triple fault` returned 0 matches.
+- The run confirms repeated timer IRQ delivery. Repeated preemption, process cleanup during execution, and priority aging still need separate verification.
+
+### Previously recorded tests
+
+These results were recorded earlier and were not all repeated during the latest QEMU run:
+
 - Memory allocation and deallocation
 - Memory alignment
 - Memory block splitting and merging
@@ -214,8 +238,25 @@ The kernel is tested using QEMU.
 - Memory reuse after process termination
 
 ### Not yet verified end to end
-- Starting a process through `context_switch()`
-- Switching repeatedly between real process contexts
+
+- Repeated switching between real process contexts
 - Returning to the boot context after all processes terminate
-- Timer interrupt-driven preemption
+- Timer-driven preemption under a controlled test
 - Priority aging under actual timer ticks
+- Process termination and deferred cleanup while processes are running
+
+## 8. Task 3 Interrupt and Timer Integration (December 5, 2026)
+
+- Added a 256-entry IDT with 32-bit interrupt gates, remapped and masked the legacy PIC, and installed an IRQ0 stub.
+- Added flat kernel GDT descriptors in `boot.S` for the IDT code/data selectors `0x08` and `0x10`.
+- Configured PIT channel 0 for 100 Hz, added a tick counter, and unmasked IRQ0.
+- Added `interrupts_ready()`, which reports ready after IDT/PIC and PIT setup. Initialization leaves CPU interrupts disabled.
+- The timer handler increments the tick count, sends the PIC EOI, and calls `scheduler_tick()`.
+- Updated `process_bootstrap()` to enable interrupts only when `interrupts_ready()` is true.
+- Updated `kmain()` to initialize interrupts and the timer, dispatch READY processes with `yield()`, and provide the `ticks` command.
+- Corrected the IDTR layout using three 16-bit fields and a compile-time six-byte size check.
+- Built the current working copy successfully with `mingw32-make -B`.
+- In QEMU, the process tests passed, task messages appeared, and the kernel reached the `kacchiOS>` prompt.
+- The QEMU interrupt log recorded 3,592 timer vector `0x20` deliveries and had no matches for `check_exception` or `triple fault`.
+- A previous build of this working copy was checked as ELF32 with the Multiboot magic at byte 5452, within the first 8 KiB. That check was before the final IDTR rebuild, so it should be repeated.
+- Repeated preemption, process cleanup during execution, and priority aging still need verification.

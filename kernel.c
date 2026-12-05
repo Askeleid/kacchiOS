@@ -6,8 +6,26 @@
 #include "stack.h"
 #include "process.h"
 #include "scheduler.h"
+#include "interrupt.h"
+#include "timer.h"
 
 #define MAX_INPUT 128
+
+static void serial_write_u32(uint32_t value) {
+    char digits[10];
+    uint32_t count = 0;
+
+    if (value == 0) {
+        serial_putc('0');
+        return;
+    }
+    while (value != 0 && count < sizeof(digits)) {
+        digits[count++] = (char)('0' + (value % 10U));
+        value /= 10U;
+    }
+    while (count != 0)
+        serial_putc(digits[--count]);
+}
 
  void test_process_list(void) {
             process_t a={0}, b={0}, c={0};
@@ -133,6 +151,11 @@ void kmain(void) {
 
     process_init();
     scheduler_init();
+
+    /* Keep IF clear until process_bootstrap observes readiness. */
+    interrupts_init();
+    timer_init(TIMER_DEFAULT_HZ);
+    serial_puts("DEBUG: IDT, PIC, and 100 Hz PIT initialized\n");
     serial_puts("DEBUG 3: Process manager initialized\n");
 
     serial_puts("DEBUG 4: Before process list test\n");
@@ -142,7 +165,13 @@ void kmain(void) {
     test_process_creation();
     test_process_termination();
 
-    serial_puts("DEBUG 5: After process list test\n");
+    serial_puts("DEBUG 5: After process tests\n");
+
+    /* Save the boot context and run the READY processes. */
+    yield();
+
+    /* The scheduler returned to the boot/shell context; allow timer ticks here. */
+    interrupts_enable();
 
             
         /* Print welcome message */
@@ -181,8 +210,11 @@ void kmain(void) {
                 }
             }
             
-            /* Echo back the input */
-            if (pos > 0) {
+            if (strcmp(input, "ticks") == 0) {
+                serial_puts("Timer ticks: ");
+                serial_write_u32(timer_get_ticks());
+                serial_puts("\n");
+            } else if (pos > 0) {
                 serial_puts("You typed: ");
                 serial_puts(input);
                 serial_puts("\n");

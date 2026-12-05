@@ -2,6 +2,7 @@
 #include "memory.h"
 #include "stack.h"
 #include "scheduler.h"
+#include "interrupt.h"
 
 static process_t *process_head = NULL;
 static process_t *process_tail = NULL;
@@ -101,6 +102,8 @@ void process_reap(void) {
 
 void process_bootstrap(void (*entry_point)(void)) {
     process_reap();             /* free a predecessor that exited into us */
+    if (interrupts_ready())
+        interrupts_enable();
     entry_point();
 
     /* The entry function returned: terminate this process instead of

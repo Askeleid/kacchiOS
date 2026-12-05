@@ -138,3 +138,12 @@ kacchiOS was created as an educational tool for teaching operating system concep
 - Inspired by XINU OS
 - Built with guidance from OSDev community
 - Thanks to all students who have contributed
+
+
+## Interrupts and Timer (Task 3)
+
+The Task 3 integration working copy installs a flat kernel GDT and a 256-entry IDT, remaps the legacy PIC, and programs PIT channel 0 for 100 Hz. IRQ0 increments the timer tick counter, sends EOI to the PIC, then calls `scheduler_tick()`.
+
+`interrupts_ready()` remains false until IDT/PIC and PIT/IRQ0 setup are complete. Initialization leaves CPU interrupts disabled; `process_bootstrap()` enables them only after checking readiness. `kmain()` starts READY processes through `yield()` and offers a `ticks` console command.
+
+The updated source still requires a MinGW rebuild and QEMU runtime verification. In particular, confirm timer ticks increase and that timer-driven context switching works before treating preemption as complete.
