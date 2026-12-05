@@ -54,7 +54,11 @@ static void test_memory_manager(void) {
         if (blocks[i] == NULL) usable = 0;
     }
     test_check(usable, "eight 64-byte allocations succeed");
-    if (!usable) return;
+    if (!usable) {
+        for (int i = 0; i < MEM_BLOCK_COUNT; i++)
+            if (blocks[i] != NULL) kfree(blocks[i]);
+        return;
+    }
 
     for (int i = 0; i < MEM_BLOCK_COUNT; i++) {
         if (((uint32_t)blocks[i] & 3U) != 0) aligned = 0;
@@ -73,12 +77,20 @@ static void test_memory_manager(void) {
     }
     test_check(intact, "each block keeps its own contents");
 
-    /* Free a stride first, prove the space can be reused, then release the
-     * rest so the allocator can coalesce the whole pool again. */
-    for (int i = 0; i < MEM_BLOCK_COUNT; i += 2)
+    /* Free one block and verify kmalloc returns that exact address, rather
+     * than merely succeeding from a free region at the tail of the pool. */
+    kfree(blocks[0]);
+    probe = kmalloc(MEM_BLOCK_SIZE);
+    test_check(probe == blocks[0], "kmalloc reuses the freed address");
+    kfree(probe);
+
+    /* Release the rest of the stride; a larger request must still fit. */
+    for (int i = 2; i < MEM_BLOCK_COUNT; i += 2)
         kfree(blocks[i]);
     probe = kmalloc(MEM_BLOCK_SIZE * 3U);
-    test_check(probe != NULL, "freed blocks are reused and split");
+    test_check(probe != NULL && probe != blocks[1] && probe != blocks[3] &&
+               probe != blocks[5] && probe != blocks[7],
+               "larger request fits after a stride is freed");
     kfree(probe);
 
     for (int i = 1; i < MEM_BLOCK_COUNT; i += 2)
@@ -120,7 +132,11 @@ static void test_stack_manager(void) {
     s1 = stack_alloc(DEFAULT_STACK_SIZE);
     s2 = stack_alloc(DEFAULT_STACK_SIZE);
     test_check(s1 != NULL && s2 != NULL, "two stacks are allocated");
-    if (s1 == NULL || s2 == NULL) return;
+    if (s1 == NULL || s2 == NULL) {
+        if (s1 != NULL) stack_free(s1);
+        if (s2 != NULL) stack_free(s2);
+        return;
+    }
 
     aligned = (((uint32_t)s1 & 3U) == 0) && (((uint32_t)s2 & 3U) == 0);
     test_check(s1 != s2, "stacks occupy separate memory");
@@ -167,7 +183,11 @@ static void test_process_and_scheduler(void) {
     p1 = process_create(test_task_alpha);
     p2 = process_create(test_task_beta);
     test_check(p1 != NULL && p2 != NULL, "process_create succeeds");
-    if (p1 == NULL || p2 == NULL) return;
+    if (p1 == NULL || p2 == NULL) {
+        if (p1 != NULL) process_terminate(p1);
+        if (p2 != NULL) process_terminate(p2);
+        return;
+    }
 
     test_check(p1->pid != p2->pid, "PIDs are unique");
     test_check(p1->state == PROCESS_READY && p2->state == PROCESS_READY,

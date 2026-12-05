@@ -32,6 +32,13 @@ subsystem can be studied on its own.
 
 ## 🚀 Quick start
 
+Clone the repository:
+
+```bash
+git clone https://github.com/Askeleid/kacchiOS.git
+cd kacchiOS
+```
+
 ### Prerequisites
 
 Windows (the setup used for this repository):
@@ -138,7 +145,7 @@ boot-time tests in `kernel.c` still observe PIDs 1 and 2.
 | Area | Status | Evidence |
 |------|--------|----------|
 | Build | ✅ Verified | `mingw32-make -B` completes with no warnings or errors |
-| Self-tests (logic) | ✅ Verified | All 44 checks pass in a host harness that stubs serial I/O and uses `SCHED_HOST_TEST` |
+| Self-tests (logic) | ✅ Verified | All 45 checks pass in a host harness that stubs serial I/O and uses `SCHED_HOST_TEST` |
 | Shell command dispatch | ✅ Verified | `help`, `ps`, `ticks` and unknown-input handling exercised in the same harness |
 | QEMU boot / serial output | ⏳ Not re-run here | No `qemu-system-i386.exe` was available in this environment |
 | Repeated timer preemption and context switches | ⏳ Not verified | Needs a controlled QEMU run |
