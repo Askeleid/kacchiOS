@@ -12,7 +12,7 @@ ASFLAGS = --32
 LDFLAGS = -m i386pe --image-base 0
 
 OBJS = boot.o kernel.o serial.o string.o memory.o stack.o process.o scheduler.o \
-       context.o interrupt.o interrupt_stubs.o timer.o
+       context.o interrupt.o interrupt_stubs.o timer.o shell.o tests.o
 
 all: kernel.elf
 
