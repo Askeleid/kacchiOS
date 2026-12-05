@@ -1,4 +1,3 @@
-/* link.ld - Multiboot header must be in the first 8 KiB of the image. */
 OUTPUT_FORMAT(pe-i386)
 ENTRY(start)
 
@@ -11,13 +10,16 @@ SECTIONS {
 
     .text : {
         *(.text*)
+        *(.rdata*)
         *(.rodata*)
     }
 
+    . = ALIGN(4096);
     .data : {
         *(.data*)
     }
 
+    . = ALIGN(4096);
     .bss : {
         __bss_start = .;
         *(COMMON)
