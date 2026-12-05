@@ -41,23 +41,13 @@ cd kacchiOS
 
 ### Prerequisites
 
-Windows (the setup used for this repository):
+Windows (verified environment):
 
-- MinGW.org GCC with `gcc`, `ld`, `objcopy` and `mingw32-make` on `PATH`
-- QEMU for Windows (`qemu-system-i386.exe`), e.g. installed under `D:\QEMU`
+- MSYS2 UCRT64 environment
+- GCC, GNU binutils (`ld`, `as`, `objcopy`) and GNU Make
+- QEMU (`qemu-system-i386`)
 
-Linux/macOS equivalents:
-
-```bash
-# Ubuntu/Debian
-sudo apt-get install build-essential gcc-multilib qemu-system-x86
-
-# Arch Linux
-sudo pacman -S base-devel gcc-multilib qemu
-
-# macOS (cross compiler)
-brew install qemu i686-elf-gcc
-```
+Ensure the MSYS2 UCRT64 `bin` directory is available on PATH.
 
 ### Build
 
@@ -144,16 +134,19 @@ boot-time tests in `kernel.c` still observe PIDs 1 and 2.
 
 | Area | Status | Evidence |
 |------|--------|----------|
-| Build | ✅ Verified | `mingw32-make -B` completes with no warnings or errors |
-| Self-tests (logic) | ✅ Verified | All 45 checks pass in a host harness that stubs serial I/O and uses `SCHED_HOST_TEST` |
-| Shell command dispatch | ✅ Verified | `help`, `ps`, `ticks` and unknown-input handling exercised in the same harness |
-| QEMU boot / serial output | ⏳ Not re-run here | No `qemu-system-i386.exe` was available in this environment |
-| Repeated timer preemption and context switches | ⏳ Not verified | Needs a controlled QEMU run |
-| Priority aging under real IRQs | ⏳ Not verified | Aging is verified with direct `scheduler_tick()` calls, not timer IRQs |
-| Termination/reaping while a process is running | ⏳ Not verified | Needs a controlled QEMU run |
+| Build | ✅ Verified | Clean build using MSYS2 UCRT64 GCC and GNU binutils |
+| Self-tests | ✅ Verified | All Task 4 self-tests pass during kernel boot |
+| Memory manager | ✅ Verified | Allocation, alignment, reuse, exhaustion and coalescing checks pass |
+| Stack manager | ✅ Verified | Allocation, separation, alignment, writability and reuse checks pass |
+| Process manager and scheduler | ✅ Verified | Creation, PID assignment, registration, priority aging, scheduling and termination checks pass |
+| QEMU boot | ✅ Verified | Kernel boots successfully in QEMU 11.1.3 |
+| Serial console | ✅ Verified | Boot output and interactive shell available through COM1 |
+| Timer initialization | ✅ Verified | IDT, PIC and 100 Hz PIT initialize successfully |
+| Repeated timer preemption and context switches | ⏳ Not fully verified | Requires a controlled runtime test |
+| Priority aging under real IRQs | ⏳ Not fully verified | Aging is covered by direct scheduler tests |
+| Termination/reaping while a process is running | ⏳ Not fully verified | Requires a dedicated runtime test |
 
-Implemented means the code path exists; verified means a test or run actually
-exercised it. The table above intentionally separates the two.
+Implemented means the code path exists; verified means a test or run actually exercised it.
 
 ### Reporting bugs
 
