@@ -1,149 +1,207 @@
 # 🍚 kacchiOS
 
-A minimal, educational baremetal operating system designed for teaching OS fundamentals.
+A minimal 32-bit x86 bare-metal operating system for learning OS fundamentals.
 
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Build](https://img.shields.io/badge/build-passing-brightgreen.svg)]()
 [![Platform](https://img.shields.io/badge/platform-x86-lightgrey.svg)]()
 
 ## 📖 Overview
 
-kacchiOS is a simple, bare-metal operating system built from scratch for educational purposes. It provides a clean foundation for students to learn operating system concepts by implementing core components themselves.
+kacchiOS boots through GRUB/QEMU, initializes a small kernel heap and process
+manager, runs a priority round-robin scheduler driven by the PIT, and exposes a
+serial console. It is intentionally small and heavily commented so each
+subsystem can be studied on its own.
 
-### Current Features
+### Implemented components
 
-- ✅ **Multiboot-compliant bootloader** - Boots via GRUB/QEMU
-- ✅ **Serial I/O driver** (COM1) - Communication via serial port
-- ✅ **Null process** - Single process that reads and echoes input
-- ✅ **Basic string utilities** - Essential string operations
-- ✅ **Clean, documented code** - Easy to understand and extend
+| Component | Files | Responsibility |
+|-----------|-------|----------------|
+| Boot / Multiboot | `boot.S`, `link.ld` | Multiboot header, 16 KB kernel stack, flat GDT, BSS clear, `kmain()` entry |
+| Kernel / console loop | `kernel.c` | Subsystem init, boot-time tests, `yield()` dispatch, line editing and command dispatch |
+| Serial driver | `serial.c`, `serial.h` | COM1 (16550) setup, polled `serial_putc`/`serial_puts`/`serial_getc` |
+| String utilities | `string.c`, `string.h` | `strlen`, `strcmp`, `strcpy`, `memset` |
+| Memory manager | `memory.c`, `memory.h` | 64 KB static pool, first-fit `kmalloc`, `kfree`, block split and coalesce |
+| Stack manager | `stack.c`, `stack.h` | `stack_alloc`/`stack_free` on top of the kernel heap |
+| Process manager | `process.c`, `process.h` | PCBs, doubly linked process list, PIDs, create/terminate, deferred reaping, bootstrap entry |
+| Context switch | `context.S` | Saves/restores callee-saved registers and ESP; `ret` into the next context |
+| Scheduler | `scheduler.c`, `scheduler.h` | Priority round-robin, per-process quantum, priority aging, registration/removal, priority getter for inspection |
+| Interrupts / PIC | `interrupt.c`, `interrupt.h`, `interrupt_stubs.S` | 256-entry IDT, PIC remap/mask, IRQ0 stub, interrupt readiness handoff |
+| Timer | `timer.c`, `timer.h` | PIT channel 0 at 100 Hz, tick counter, EOI then `scheduler_tick()` |
+| Shell commands | `shell.c`, `shell.h` | `help`, `ps`, `ticks` built on public APIs only |
+| Self-tests | `tests.c`, `tests.h` | Boot-time memory, stack, process and scheduler checks |
 
-### Future Extensions (Student Assignments)
+## 🚀 Quick start
 
-Students will extend kacchiOS by implementing:
-- 📝 **Memory Manager**
-- 📝 **Process Manager**
-- 📝 **Scheduler**
+Clone the repository:
 
-## 🚀 Quick Start
+```bash
+git clone https://github.com/Askeleid/kacchiOS.git
+cd kacchiOS
+```
 
 ### Prerequisites
 
+Windows (the setup used for this repository):
+
+- MinGW.org GCC with `gcc`, `ld`, `objcopy` and `mingw32-make` on `PATH`
+- QEMU for Windows (`qemu-system-i386.exe`), e.g. installed under `D:\QEMU`
+
+Linux/macOS equivalents:
+
 ```bash
-# On Ubuntu/Debian
-sudo apt-get install build-essential qemu-system-x86 gcc-multilib
+# Ubuntu/Debian
+sudo apt-get install build-essential gcc-multilib qemu-system-x86
 
-# On Arch Linux
-sudo pacman -S base-devel qemu gcc-multilib
+# Arch Linux
+sudo pacman -S base-devel gcc-multilib qemu
 
-# On macOS
+# macOS (cross compiler)
 brew install qemu i686-elf-gcc
 ```
 
-### Build and Run
+### Build
 
 ```bash
-# Clone the repository
-git clone https://github.com/yourusername/kacchiOS.git
-cd kacchiOS
+# Windows
+mingw32-make -B        # clean rebuild of kernel.elf
 
-# Build the OS
-make clean
-make
+# Linux/macOS (GNU make)
+make clean && make
+```
 
-# Run in QEMU
+The build compiles 32-bit freestanding C objects, links them as a PE image
+with `link.ld`, then converts the result to `kernel.elf` with `objcopy`. The
+Multiboot header is placed in the first 8 KiB of the image.
+
+Compiler flags deliberately disable SSE/MMX and stack protection because the
+kernel does not set up the CPU state those features require.
+
+### Run in QEMU
+
+```bash
+# From the repository root (after a successful build)
 make run
+# equivalent to:
+qemu-system-i386 -kernel kernel.elf -m 64M -serial stdio -display none
 ```
 
-You should see:
-```
-========================================
-    kacchiOS - Minimal Baremetal OS
-========================================
-Hello from kacchiOS!
-Running null process...
+` -serial stdio` connects COM1 to your terminal; the OS has no VGA text output.
 
-kacchiOS> 
+To capture interrupt delivery for debugging:
+
+```bash
+qemu-system-i386 -kernel kernel.elf -m 64M -serial stdio -display none \
+  -d int -D qemu-int.log 2> serial.log
 ```
 
-Type something and press Enter - it will echo back!
-
-## 📁 Project Structure
-
-```
-kacchiOS/
-├── boot.S          # Bootloader entry point (Assembly)
-├── kernel.c        # Main kernel (null process)
-├── serial.c        # Serial port driver (COM1)
-├── serial.h        # Serial driver interface
-├── string.c        # String utility functions
-├── string.h        # String utility interface
-├── types.h         # Basic type definitions
-├── io.h            # I/O port operations
-├── link.ld         # Linker script
-├── Makefile        # Build system
-└── README.md       # This file
-```
-
-## 🛠️ Build System
-
-### Makefile Targets
+### Makefile targets
 
 | Command | Description |
 |---------|-------------|
-| `make` or `make all` | Build kernel.elf |
-| `make run` | Run in QEMU (serial output only) |
-| `make run-vga` | Run in QEMU (with VGA window) |
-| `make debug` | Run in debug mode (GDB ready) |
-| `make clean` | Remove build artifacts |
+| `make` / `make all` | Build `kernel.elf` |
+| `make run` | Build and boot in QEMU with serial output on stdio |
+| `make clean` | Remove objects and generated images |
 
-## 📚 Learning Resources
+## ⌨️ Shell commands
 
-### Recommended Reading
+At the `kacchiOS>` prompt:
 
-- [XINU OS](https://xinu.cs.purdue.edu/) - Educational OS similar to kacchiOS
-- [OSDev Wiki](https://wiki.osdev.org/) - Comprehensive OS development guide
-- [The Little OS Book](https://littleosbook.github.io/) - Practical OS development
-- [Operating Systems: Three Easy Pieces](https://pages.cs.wisc.edu/~remzi/OSTEP/) - OS concepts textbook
+| Command | Output |
+|---------|--------|
+| `help` | List available commands |
+| `ps` | Table of live processes: PID, state, base/effective priority, current-process marker |
+| `ticks` | Current PIT tick count |
+| anything else | Echoed back as `You typed: ...` |
 
-### Related Topics
+`ps` uses only public APIs: it enumerates PIDs with `process_get()` (there is
+no list-iterator API yet) and reads priority with `scheduler_get_priority()`.
+PIDs that belonged to terminated processes are skipped, so the table can show
+gaps. Backspace erases the last typed character; Enter submits the line.
 
-- x86 Assembly Language
-- Memory Management
-- Process Scheduling
-- System Calls
-- Interrupt Handling
+## 🧪 Testing
+
+Boot-time self-tests print to COM1 before the shell starts. They are invoked
+from `kmain()` immediately after `memory_init()`, `process_init()` and
+`scheduler_init()`, while interrupts are still disabled, and they run in this
+order:
+
+1. **Memory manager** — zero/oversized rejection, alignment, disjoint blocks,
+   independent contents, split/reuse after free, double-free and bogus-pointer
+   safety, pool exhaustion, and coalescing.
+2. **Stack manager** — zero-size rejection, distinct/aligned stacks, full-range
+   writability, and reuse after free.
+3. **Process manager and scheduler** — PID uniqueness, initial `READY` state,
+   separate stacks and contexts, entry-point storage, `process_get()` lookup,
+   registration count, NULL-entry rejection, duplicate/terminated registration
+   rejection, priority getter, aging boost and its cap, `schedule()` selection,
+   termination cleanup, and PID/memory reuse.
+
+Every allocation and process created by the tests is released again. The suite
+resets the PID counter and scheduler cursor at the end so the existing
+boot-time tests in `kernel.c` still observe PIDs 1 and 2.
+
+### Verification status
+
+| Area | Status | Evidence |
+|------|--------|----------|
+| Build | ✅ Verified | `mingw32-make -B` completes with no warnings or errors |
+| Self-tests (logic) | ✅ Verified | All 45 checks pass in a host harness that stubs serial I/O and uses `SCHED_HOST_TEST` |
+| Shell command dispatch | ✅ Verified | `help`, `ps`, `ticks` and unknown-input handling exercised in the same harness |
+| QEMU boot / serial output | ⏳ Not re-run here | No `qemu-system-i386.exe` was available in this environment |
+| Repeated timer preemption and context switches | ⏳ Not verified | Needs a controlled QEMU run |
+| Priority aging under real IRQs | ⏳ Not verified | Aging is verified with direct `scheduler_tick()` calls, not timer IRQs |
+| Termination/reaping while a process is running | ⏳ Not verified | Needs a controlled QEMU run |
+
+Implemented means the code path exists; verified means a test or run actually
+exercised it. The table above intentionally separates the two.
+
+### Reporting bugs
+
+If a test exposes a problem in another subsystem, report it rather than
+editing that subsystem's source. New tests and shell features live in
+`tests.c` and `shell.c`; the scheduler priority getter is the only addition to
+an existing subsystem and is read-only.
+
+## 📁 Project structure
+
+```
+kacchiOS/
+├── boot.S               # Multiboot header, GDT, stack, BSS setup
+├── context.S            # context_switch() assembly
+├── interrupt_stubs.S    # ISR/IRQ stubs
+├── kernel.c             # kmain(), boot tests, console loop
+├── kernel.elf           # Generated bootable image (build artifact)
+├── link.ld              # Linker script
+├── Makefile             # Build and run targets
+├── types.h / io.h       # Types and port I/O helpers
+├── serial.c / .h        # COM1 driver
+├── string.c / .h        # String/memory helpers
+├── memory.c / .h        # Kernel heap
+├── stack.c / .h         # Stack allocation
+├── process.c / .h       # PCBs, process list, lifecycle
+├── scheduler.c / .h     # Priority round-robin scheduler
+├── interrupt.c / .h     # IDT, PIC, interrupt helpers
+├── timer.c / .h         # PIT and tick handling
+├── shell.c / .h         # Console commands
+├── tests.c / .h         # Task 4 self-tests
+├── Project progress.md  # Team progress and verification notes
+└── Readme.md            # This file
+```
+
+## 📚 Learning resources
+
+- [XINU OS](https://xinu.cs.purdue.edu/) — educational OS similar to kacchiOS
+- [OSDev Wiki](https://wiki.osdev.org/) — comprehensive OS development guide
+- [The Little OS Book](https://littleosbook.github.io/) — practical OS development
+- [Operating Systems: Three Easy Pieces](https://pages.cs.wisc.edu/~remzi/OSTEP/) — OS concepts textbook
 
 ## 🤝 Contributing
 
-Contributions are welcome! Please feel free to submit issues and pull requests.
-
-### Guidelines
-
-1. Keep code simple and educational
-2. Add comments explaining complex concepts
-3. Follow existing code style
-4. Test changes in QEMU before submitting
+1. Keep code simple and educational; comment non-obvious logic.
+2. Follow the existing style (4-space indent, public APIs over internals).
+3. Build with `mingw32-make -B` and, when QEMU is available, boot-test changes.
+4. Keep commits focused; do not merge your own pull request.
 
 ## 📄 License
 
-This project is licensed under the MIT License.
-
-## 👨‍🏫 About
-
-kacchiOS was created as an educational tool for teaching operating system concepts. It provides a minimal, working foundation that students can extend to learn core OS principles through hands-on implementation.
-
-## 🙏 Acknowledgments
-
-- Inspired by XINU OS
-- Built with guidance from OSDev community
-- Thanks to all students who have contributed
-
-
-## Interrupts and Timer (Task 3)
-
-The Task 3 integration working copy installs a flat kernel GDT and a 256-entry IDT, remaps the legacy PIC, and programs PIT channel 0 for 100 Hz. IRQ0 increments the timer tick counter, sends EOI to the PIC, then calls `scheduler_tick()`.
-
-`interrupts_ready()` remains false until IDT/PIC and PIT/IRQ0 setup are complete. Initialization leaves CPU interrupts disabled; `process_bootstrap()` enables them only after checking readiness. `kmain()` starts READY processes through `yield()` and offers a `ticks` console command.
-
-The updated source still requires a MinGW rebuild and QEMU runtime verification. In particular, confirm timer ticks increase and that timer-driven context switching works before treating preemption as complete.
+MIT — see [LICENSE](LICENSE).

@@ -78,6 +78,22 @@ uint32_t scheduler_count(void) {
     return n;
 }
 
+/* Read-only snapshot for process inspection; the lock keeps base/effective
+ * from being torn apart by a timer tick reading the same entry. */
+int scheduler_get_priority(process_t *p, uint8_t *base, uint8_t *effective) {
+    uint32_t flags = irq_save();
+    entry_t *e = find_entry(p);
+    int found = (e != NULL);
+
+    if (found) {
+        if (base != NULL) *base = e->base_prio;
+        if (effective != NULL) *effective = e->eff_prio;
+    }
+
+    irq_restore(flags);
+    return found ? 0 : -1;
+}
+
 int scheduler_add(process_t *p, uint8_t priority) {
     if (p == NULL || p->state == PROCESS_TERMINATED)
         return -1;

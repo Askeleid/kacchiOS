@@ -55,6 +55,14 @@ process_t *scheduler_current(void);
 uint32_t   scheduler_count(void);
 
 /*
+ * Read-only priority inspection, used by the `ps` shell command.
+ * Returns 0 on success and writes the registered base/effective priorities
+ * when the matching output pointer is non-NULL. Returns -1 when p is not
+ * registered. Does not modify scheduler state.
+ */
+int        scheduler_get_priority(process_t *p, uint8_t *base, uint8_t *effective);
+
+/*
  * Leave the running process for good. Used by process_terminate() when the
  * process being terminated is the one executing. Removes it from the
  * scheduler, switches to the next runnable process (or back to the kernel

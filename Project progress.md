@@ -259,4 +259,27 @@ These results were recorded earlier and were not all repeated during the latest 
 - In QEMU, the process tests passed, task messages appeared, and the kernel reached the `kacchiOS>` prompt.
 - The QEMU interrupt log recorded 3,592 timer vector `0x20` deliveries and had no matches for `check_exception` or `triple fault`.
 - A previous build of this working copy was checked as ELF32 with the Multiboot magic at byte 5452, within the first 8 KiB. That check was before the final IDTR rebuild, so it should be repeated.
-- Repeated preemption, process cleanup during execution, and priority aging still need verification.
+
+## 9. Task 4: Testing, Process Inspection and Documentation (December 5, 2026)
+
+### Implemented
+
+- Added `shell.c`/`shell.h` with `help`, `ps` and `ticks` commands. Command dispatch in `kernel.c` now calls `shell_execute()`; unrecognized input is still echoed.
+- `ps` shows PID, process state, base/effective priority and a current-process marker. It uses `process_get()` to enumerate PIDs (no list-iterator API exists) and the new read-only `scheduler_get_priority()` getter. Scheduler/process internals are not accessed directly.
+- Added `scheduler_get_priority(process_t *, uint8_t *base, uint8_t *effective)` to `scheduler.h`/`scheduler.c` after coordinating with the team. It is a read-only snapshot and returns -1 for unregistered processes.
+- Added `tests.c`/`tests.h` with 45 self-checks covering memory allocation/alignment/splitting/coalescing/double-free, stack allocation and reuse, process creation/PIDs/states/contexts/entry points, scheduler registration rules, priority aging, `schedule()`, termination cleanup and PID reuse.
+- Tests run from `kmain()` right after subsystem init and before interrupts are enabled. They release every allocation and process they create, then reset the PID counter and scheduler cursor so the existing `kernel.c` tests still see PIDs 1 and 2.
+- Rewrote `Readme.md` with the current structure, component responsibilities, build/QEMU instructions, shell commands and an explicit implemented-vs-verified status table.
+- Added `shell.o` and `tests.o` to the Makefile.
+
+### Verified
+
+- `mingw32-make -B` builds `kernel.elf` with no compiler warnings.
+- All 45 self-checks pass in a host harness that stubs serial output and compiles the scheduler with `SCHED_HOST_TEST`.
+- `ps` formatting was exercised with two live processes, including aged priority values.
+- `help`, `ps`, `ticks` and unknown-input dispatch were exercised in the same harness.
+
+### Not verified / follow-up
+
+- The pending QEMU checks already listed in sections 5 and 7 were not re-run here (no QEMU binary was available). Priority aging was verified only with direct `scheduler_tick()` calls, not real IRQ0 delivery.
+- No bugs in other subsystems were found by these tests. Requested API for future work: a process-list iterator so `ps` can avoid scanning the PID space.

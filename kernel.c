@@ -8,24 +8,10 @@
 #include "scheduler.h"
 #include "interrupt.h"
 #include "timer.h"
+#include "shell.h"
+#include "tests.h"
 
 #define MAX_INPUT 128
-
-static void serial_write_u32(uint32_t value) {
-    char digits[10];
-    uint32_t count = 0;
-
-    if (value == 0) {
-        serial_putc('0');
-        return;
-    }
-    while (value != 0 && count < sizeof(digits)) {
-        digits[count++] = (char)('0' + (value % 10U));
-        value /= 10U;
-    }
-    while (count != 0)
-        serial_putc(digits[--count]);
-}
 
  void test_process_list(void) {
             process_t a={0}, b={0}, c={0};
@@ -152,6 +138,9 @@ void kmain(void) {
     process_init();
     scheduler_init();
 
+    /* Task 4 self-tests run with a clean subsystem and interrupts still off. */
+    tests_run_all();
+
     /* Keep IF clear until process_bootstrap observes readiness. */
     interrupts_init();
     timer_init(TIMER_DEFAULT_HZ);
@@ -180,7 +169,8 @@ void kmain(void) {
         serial_puts("    kacchiOS - Minimal Baremetal OS\n");
         serial_puts("========================================\n");
         serial_puts("Hello from kacchiOS!\n");
-        serial_puts("Running null process...\n\n");
+        serial_puts("Running null process...\n");
+        serial_puts("Type 'help' for available commands.\n\n");
 
         
         /* Main loop - the "null process" */
@@ -210,11 +200,7 @@ void kmain(void) {
                 }
             }
             
-            if (strcmp(input, "ticks") == 0) {
-                serial_puts("Timer ticks: ");
-                serial_write_u32(timer_get_ticks());
-                serial_puts("\n");
-            } else if (pos > 0) {
+            if (!shell_execute(input) && pos > 0) {
                 serial_puts("You typed: ");
                 serial_puts(input);
                 serial_puts("\n");
