@@ -128,10 +128,49 @@ void shell_cmd_ticks(void) {
     serial_putc('\n');
 }
 
+static void demo_task_one(void) {
+    serial_puts("Demo process 1 is running\n");
+}
+
+static void demo_task_two(void) {
+    serial_puts("Demo process 2 is running\n");
+}
+
+void shell_cmd_spawn(void) {
+    process_t *first = process_create(demo_task_one);
+    process_t *second = process_create(demo_task_two);
+
+    if (first == NULL || second == NULL) {
+        serial_puts("spawn failed\n");
+        if (first != NULL) process_terminate(first);
+        if (second != NULL) process_terminate(second);
+        return;
+    }
+
+    serial_puts("spawned PIDs ");
+    shell_write_u32(first->pid);
+    serial_puts(" and ");
+    shell_write_u32(second->pid);
+    serial_putc('\n');
+
+    /* Do not yield here: the processes stay READY so `ps` can list them.
+     * `run` is what actually dispatches them. */
+}
+
+void shell_cmd_run(void) {
+    if (scheduler_count() == 0) {
+        serial_puts("no processes to run\n");
+        return;
+    }
+    yield();
+}
+
 void shell_cmd_help(void) {
     serial_puts("Available commands:\n");
     serial_puts("  help   - show this list\n");
     serial_puts("  ps     - list processes (PID, state, base/effective priority)\n");
+    serial_puts("  spawn  - create two READY demo processes\n");
+    serial_puts("  run    - dispatch the READY processes\n");
     serial_puts("  ticks  - show the timer tick count\n");
 }
 
@@ -145,6 +184,14 @@ int shell_execute(const char *input) {
     }
     if (strcmp(input, "ticks") == 0) {
         shell_cmd_ticks();
+        return 1;
+    }
+    if (strcmp(input, "spawn") == 0) {
+        shell_cmd_spawn();
+        return 1;
+    }
+    if (strcmp(input, "run") == 0) {
+        shell_cmd_run();
         return 1;
     }
     if (strcmp(input, "help") == 0) {

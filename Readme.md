@@ -100,6 +100,8 @@ At the `kacchiOS>` prompt:
 |---------|--------|
 | `help` | List available commands |
 | `ps` | Table of live processes: PID, state, base/effective priority, current-process marker |
+| `spawn` | Create two demo processes and leave them `READY` so `ps` lists them |
+| `run` | Dispatch the `READY` processes; each prints a message, then terminates |
 | `ticks` | Current PIT tick count |
 | anything else | Echoed back as `You typed: ...` |
 
@@ -107,6 +109,11 @@ At the `kacchiOS>` prompt:
 no list-iterator API yet) and reads priority with `scheduler_get_priority()`.
 PIDs that belonged to terminated processes are skipped, so the table can show
 gaps. Backspace erases the last typed character; Enter submits the line.
+
+`spawn` deliberately does not call `yield()`: the two new processes stay
+`READY`, so `ps` shows them. `run` calls `yield()` to dispatch them; the demo
+tasks each print a line and return, so they terminate and the prompt resumes.
+Calling `run` again reports `no processes to run` until you `spawn` more.
 
 ## 🧪 Testing
 
