@@ -1,0 +1,4 @@
+# Generated submission artifacts must not undergo line-ending conversion.
+*.pdf binary
+*.mp4 binary
+*.zip binary

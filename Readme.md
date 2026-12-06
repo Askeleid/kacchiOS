@@ -177,9 +177,29 @@ kacchiOS/
 ├── timer.c / .h         # PIT and tick handling
 ├── shell.c / .h         # Console commands
 ├── tests.c / .h         # Task 4 self-tests
+├── tools/               # Submission packaging helper
+├── docs/                # Checklist and report PDFs
+├── video/               # Demo_Video.mp4 (QEMU session capture)
 ├── Project progress.md  # Team progress and verification notes
 └── Readme.md            # This file
 ```
+
+## 📦 Submission package
+
+Run from the repository root to assemble the course submission archive:
+
+```bash
+python tools/package_submission.py
+```
+
+This creates `Series_XX_Section_X_Group_XX_kacchiOS.zip` with the required
+layout: `src/` (sources and `Makefile`), `docs/` (checklist, project report,
+individual contribution), `video/Demo_Video.mp4`, and `README.md`.
+
+Replace the `XX` placeholders in the filename with your actual series,
+section and group values before uploading to Google Drive. The demo video was
+rendered from a real QEMU serial capture of the boot-time self-tests and the
+`help`, `ps` and `ticks` commands.
 
 ## 📚 Learning resources
 
