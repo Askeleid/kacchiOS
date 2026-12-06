@@ -1,0 +1,161 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [5 0 R 7 0 R] /Count 2 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>
+endobj
+4 0 obj
+<< /Length 1404 >>
+stream
+BT
+/F1 9 Tf
+12 TL
+45 750 Td
+(kacchiOS - Project Report) Tj
+T*
+(Task 4: Testing, Process Inspection and Documentation) Tj
+T*
+() Tj
+T*
+(1. Overview) Tj
+T*
+(kacchiOS is a 32-bit x86 bare-metal educational operating system.) Tj
+T*
+(It boots through Multiboot, uses a serial console, a 64 KB kernel) Tj
+T*
+(heap, process control blocks, a priority round-robin scheduler, and) Tj
+T*
+(a 100 Hz PIT driving preemption.) Tj
+T*
+() Tj
+T*
+(2. Components and responsibilities) Tj
+T*
+(boot.S / link.ld     Multiboot header, GDT, stack, image layout) Tj
+T*
+(kernel.c            Init sequence, boot tests, console command loop) Tj
+T*
+(serial.c            COM1 driver, polled character I/O) Tj
+T*
+(memory.c            64 KB heap: kmalloc, kfree, split, coalesce) Tj
+T*
+(stack.c             Stack allocation on top of the heap) Tj
+T*
+(process.c           PCBs, process list, create / terminate / reap) Tj
+T*
+(context.S           Register and stack-pointer switch) Tj
+T*
+(scheduler.c         Priority round-robin, quantum, aging) Tj
+T*
+(interrupt.c / timer.c   IDT, PIC, PIT, tick handler) Tj
+T*
+(shell.c             help, ps and ticks commands) Tj
+T*
+(tests.c             Boot-time self-test suite) Tj
+T*
+() Tj
+T*
+(3. Build and execution) Tj
+T*
+(mingw32-make -B) Tj
+T*
+(qemu-system-i386 -kernel kernel.elf -m 64M -serial stdio -display none) Tj
+T*
+(The image is linked as PE and converted to ELF32 with objcopy.) Tj
+T*
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 4 0 R >>
+endobj
+6 0 obj
+<< /Length 1660 >>
+stream
+BT
+/F1 9 Tf
+12 TL
+45 750 Td
+(4. Testing and results) Tj
+T*
+(The self-test suite runs at boot with interrupts disabled, before any) Tj
+T*
+(real processes are created. It prints [PASS] or [FAIL] for each check.) Tj
+T*
+() Tj
+T*
+(Results in QEMU: 45 of 45 checks passed. The original boot tests also) Tj
+T*
+(passed, task entry points ran, the shell responded to help, ps and) Tj
+T*
+(ticks, and the tick counter advanced 5 -> 295 -> 500 -> 695.) Tj
+T*
+() Tj
+T*
+(A host harness with stubbed serial I/O was used while developing the) Tj
+T*
+(tests; QEMU is the authoritative verification.) Tj
+T*
+() Tj
+T*
+(5. Implemented versus verified) Tj
+T*
+(All components listed in section 2 are implemented. Verified by an) Tj
+T*
+(actual run: boot, serial I/O, heap, stacks, process creation and) Tj
+T*
+(termination, scheduler registration, aging logic, context switches,) Tj
+T*
+(shell commands and timer ticks. Not yet verified in a controlled run:) Tj
+T*
+(repeated preemption against long-lived processes, termination of a) Tj
+T*
+(running process, and aging under real IRQ0 delivery.) Tj
+T*
+() Tj
+T*
+(6. Notes for reviewers) Tj
+T*
+(The ps command uses only public APIs: process_get\(\) enumerates PIDs) Tj
+T*
+(and scheduler_get_priority\(\) reports base and effective priority.) Tj
+T*
+(The scheduler getter is read-only and was added after team approval.) Tj
+T*
+(No interrupt or timer implementation was changed by Task 4.) Tj
+T*
+() Tj
+T*
+(7. Follow-up) Tj
+T*
+(A process-list iterator would let ps avoid scanning the PID space.) Tj
+T*
+(A future QEMU scenario should keep a process alive long enough to) Tj
+T*
+(observe repeated preemption and running-process cleanup.) Tj
+T*
+ET
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 6 0 R >>
+endobj
+xref
+0 8
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000121 00000 n 
+0000000189 00000 n 
+0000001644 00000 n 
+0000001770 00000 n 
+0000003481 00000 n 
+trailer
+<< /Size 8 /Root 1 0 R >>
+startxref
+3607
+%%EOF

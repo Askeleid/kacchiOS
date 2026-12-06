@@ -1,0 +1,120 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [5 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>
+endobj
+4 0 obj
+<< /Length 2191 >>
+stream
+BT
+/F1 9 Tf
+12 TL
+45 750 Td
+(kacchiOS - Individual Contribution) Tj
+T*
+(Contributor: [enter name and student ID]) Tj
+T*
+(Task 4: Testing, Process Inspection and Documentation) Tj
+T*
+() Tj
+T*
+(Scope of work) Tj
+T*
+(1. Testing) Tj
+T*
+(   Reviewed the existing boot-time tests and added a separate self-test) Tj
+T*
+(   module \(tests.c / tests.h\) with 45 checks. It covers the memory) Tj
+T*
+(   manager, stack manager, process lifecycle and scheduler behaviour.) Tj
+T*
+(   Every test frees or terminates what it creates, including on failure) Tj
+T*
+(   paths, and the suite resets the PID counter so existing tests are) Tj
+T*
+(   unaffected.) Tj
+T*
+() Tj
+T*
+(2. Shell process inspection) Tj
+T*
+(   Added shell.c / shell.h with help, ps and ticks. ps reports PID,) Tj
+T*
+(   state, base/effective priority and the current-process marker using) Tj
+T*
+(   public process and scheduler APIs only. kernel.c now delegates) Tj
+T*
+(   command dispatch to shell_execute\(\).) Tj
+T*
+() Tj
+T*
+(3. Coordination and API) Tj
+T*
+(   Identified that no public API exposed scheduler priority. Rather than) Tj
+T*
+(   editing scheduler internals unilaterally, the team was consulted and) Tj
+T*
+(   a read-only scheduler_get_priority\(\) getter was added with approval.) Tj
+T*
+() Tj
+T*
+(4. Documentation) Tj
+T*
+(   Rewrote Readme.md with project structure, component responsibilities,) Tj
+T*
+(   build and QEMU instructions, shell commands, and a table separating) Tj
+T*
+(   implemented features from features actually verified. Appended Task 4) Tj
+T*
+(   results and remaining verification work to Project progress.md.) Tj
+T*
+() Tj
+T*
+(5. Verification performed) Tj
+T*
+(   mingw32-make -B: clean build, no warnings.) Tj
+T*
+(   Host harness: 45 of 45 checks pass.) Tj
+T*
+(   QEMU: boot, all self-tests, original tests, task messages, help/ps/) Tj
+T*
+(   ticks, and live timer ticks verified.) Tj
+T*
+() Tj
+T*
+(Files added: tests.c, tests.h, shell.c, shell.h, docs, video.) Tj
+T*
+(Files modified: kernel.c, scheduler.c, scheduler.h, Makefile, Readme.md,) Tj
+T*
+(Project progress.md.) Tj
+T*
+() Tj
+T*
+(No bugs were found in other members' implementations. No interrupt or) Tj
+T*
+(timer files were modified.) Tj
+T*
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 4 0 R >>
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000183 00000 n 
+0000002425 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+2551
+%%EOF

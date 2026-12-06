@@ -1,0 +1,112 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [5 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>
+endobj
+4 0 obj
+<< /Length 2314 >>
+stream
+BT
+/F1 9 Tf
+12 TL
+45 750 Td
+(kacchiOS - Submission Checklist) Tj
+T*
+(Task 4: Testing, Process Inspection and Documentation) Tj
+T*
+(Date: December 6, 2026) Tj
+T*
+() Tj
+T*
+(Requirement                              Status    Evidence) Tj
+T*
+(---------------------------------------------------------------) Tj
+T*
+(Multiboot boot in QEMU                   VERIFIED  Boots to prompt) Tj
+T*
+(Serial driver \(COM1\)                     VERIFIED  Boot log + input) Tj
+T*
+(Memory manager \(kmalloc / kfree\)         VERIFIED  12 self-checks) Tj
+T*
+(Stack manager                            VERIFIED  6 self-checks) Tj
+T*
+(Process creation and termination         VERIFIED  Task 4 + boot tests) Tj
+T*
+(Context switching                        VERIFIED  Task 1 / Task 2 msgs) Tj
+T*
+(Priority round-robin scheduler           VERIFIED  Register + schedule\(\)) Tj
+T*
+(Interrupts and 100 Hz PIT                VERIFIED  Ticks 5/295/500/695) Tj
+T*
+(Shell commands help / ps / ticks         VERIFIED  Run in QEMU) Tj
+T*
+(Self-test suite \(45 checks\)              VERIFIED  45 of 45 PASS) Tj
+T*
+(Build with MinGW                         VERIFIED  No compiler warnings) Tj
+T*
+() Tj
+T*
+(Repeated preemption \(long tasks\)         PENDING   Tasks exit quickly) Tj
+T*
+(Termination of a running process         PENDING   Needs controlled run) Tj
+T*
+(Priority aging under real IRQs           PENDING   Checked with ticks) Tj
+T*
+(Google Drive upload and share link       PENDING   Submitter action) Tj
+T*
+() Tj
+T*
+(Legend:) Tj
+T*
+(VERIFIED - exercised by a build, self-test, or QEMU run.) Tj
+T*
+(PENDING  - implemented, but not observed in a controlled run.) Tj
+T*
+() Tj
+T*
+(Self-test groups:) Tj
+T*
+(1. Memory: rejection of bad sizes, alignment, disjoint blocks, data) Tj
+T*
+(   integrity, exact freed-address reuse, coalescing, double-free safety,) Tj
+T*
+(   pool exhaustion and recovery.) Tj
+T*
+(2. Stacks: zero-size rejection, distinct/aligned/writable stacks and reuse.) Tj
+T*
+(3. Processes and scheduler: PIDs, states, stacks, contexts, entry points,) Tj
+T*
+(   lookup, registration rules, priority getter, aging, schedule\(\),) Tj
+T*
+(   termination cleanup and PID reuse.) Tj
+T*
+() Tj
+T*
+(All tests release what they allocate. The suite resets the PID counter so) Tj
+T*
+(the original boot tests still see PIDs 1 and 2.) Tj
+T*
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 4 0 R >>
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000183 00000 n 
+0000002548 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+2674
+%%EOF
