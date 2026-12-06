@@ -75,6 +75,14 @@ make run
 qemu-system-i386 -kernel kernel.elf -m 64M -serial stdio -display none
 ```
 
+`make run` uses `qemu-system-i386` from `PATH`; on Windows it automatically
+falls back to `C:\Program Files\QEMU\qemu-system-i386.exe` if QEMU is installed
+there but not on `PATH`. You can override it explicitly:
+
+```bash
+mingw32-make run QEMU="C:\path\to\qemu-system-i386.exe"
+```
+
 ` -serial stdio` connects COM1 to your terminal; the OS has no VGA text output.
 
 To capture interrupt delivery for debugging:
